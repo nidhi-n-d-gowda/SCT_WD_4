@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillCraft Technology — Task 04 | To-Do & Task Manager Web App</title>
+    <meta name="description" content="Feature-rich To-Do & Task Management Web Application built for SkillCraft Technology Task 04 by Nidhi N D. Features task creation, editing, categories, date/time scheduling, and LocalStorage persistence.">
+    <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Futuristic Elements -->
+    <div class="tech-bg">
+        <div class="grid-overlay"></div>
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <!-- Header Navigation Bar -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-list-check logo-icon"></i> Skill<span class="logo-accent">Craft</span>
+            </a>
+            <div class="badge-header">
+                <span class="pulse-dot"></span> Task 04: To-Do Web App
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <!-- Dashboard & Task Manager Card -->
+        <section class="todo-app-card glass-card">
+            <!-- Header Title & Progress -->
+            <div class="app-header">
+                <div>
+                    <span class="sub-title"><i class="fa-solid fa-calendar-check"></i> Task Management System</span>
+                    <h1 class="main-title">Interactive <span class="gradient-text">To-Do Web App</span></h1>
+                </div>
+                <div class="progress-widget glass-card">
+                    <div class="progress-ring-box">
+                        <span id="completionPercent">0%</span>
+                    </div>
+                    <div class="progress-text">
+                        <span id="completedCounter">0 of 0 Completed</span>
+                        <div class="mini-progress-bar"><div id="progressBarFill" style="width: 0%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Creation Form Box -->
+            <div class="create-task-box glass-card">
+                <h3><i class="fa-solid fa-plus-circle"></i> Add New Task</h3>
+                <form id="taskForm" class="task-form">
+                    <div class="form-row main-row">
+                        <input type="text" id="taskTitle" placeholder="What needs to be done?" required autocomplete="off">
+                    </div>
+                    <div class="form-row meta-row">
+                        <div class="input-field">
+                            <label for="taskCategory"><i class="fa-solid fa-folder"></i> Category</label>
+                            <select id="taskCategory" class="custom-select">
+                                <option value="Study">📚 Study / College</option>
+                                <option value="Work">💻 Work / Internship</option>
+                                <option value="Personal">👤 Personal</option>
+                                <option value="Project">🚀 Project / Coding</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label for="taskPriority"><i class="fa-solid fa-flag"></i> Priority</label>
+                            <select id="taskPriority" class="custom-select">
+                                <option value="Medium">🟡 Medium</option>
+                                <option value="High">🔴 High Priority</option>
+                                <option value="Low">🟢 Low</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label for="taskDateTime"><i class="fa-solid fa-clock"></i> Date & Time</label>
+                            <input type="datetime-local" id="taskDateTime" class="custom-select">
+                        </div>
+                        <button type="submit" id="addBtn" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Add Task
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter Controls & Search -->
+            <div class="filters-bar">
+                <div class="status-filters">
+                    <button class="filter-btn active" data-filter="all">All (<span id="countAll">0</span>)</button>
+                    <button class="filter-btn" data-filter="active">Pending (<span id="countActive">0</span>)</button>
+                    <button class="filter-btn" data-filter="completed">Completed (<span id="countCompleted">0</span>)</button>
+                </div>
+                <div class="right-controls">
+                    <select id="categoryFilter" class="custom-select filter-select">
+                        <option value="all">All Categories</option>
+                        <option value="Study">📚 Study</option>
+                        <option value="Work">💻 Work</option>
+                        <option value="Personal">👤 Personal</option>
+                        <option value="Project">🚀 Project</option>
+                    </select>
+                    <button id="clearCompletedBtn" class="btn btn-secondary btn-sm" title="Clear All Completed Tasks">
+                        <i class="fa-solid fa-broom"></i> Clear Completed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tasks List Container -->
+            <div class="tasks-container">
+                <div id="emptyTasksState" class="empty-state">
+                    <i class="fa-solid fa-clipboard-check empty-icon"></i>
+                    <p>No tasks found. Add a task above to get started!</p>
+                </div>
+                <ul id="tasksList" class="tasks-list">
+                    <!-- Dynamic Task Items Inserted Here -->
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-to-square"></i> Edit Task</h2>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <form id="editTaskForm">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label for="editTaskTitle">Task Title</label>
+                    <input type="text" id="editTaskTitle" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="editTaskCategory">Category</label>
+                        <select id="editTaskCategory" class="custom-select">
+                            <option value="Study">📚 Study / College</option>
+                            <option value="Work">💻 Work / Internship</option>
+                            <option value="Personal">👤 Personal</option>
+                            <option value="Project">🚀 Project / Coding</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskPriority">Priority</label>
+                        <select id="editTaskPriority" class="custom-select">
+                            <option value="High">🔴 High Priority</option>
+                            <option value="Medium">🟡 Medium</option>
+                            <option value="Low">🟢 Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editTaskDateTime">Due Date & Time</label>
+                    <input type="datetime-local" id="editTaskDateTime" class="custom-select">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBtn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SkillCraft Technology Task 04 | Developed by <strong>Nidhi N D</strong> (CIN: SCT/AUG26/1544)</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
